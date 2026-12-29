@@ -1,9 +1,8 @@
 //! Headless NSH E2E tests verifying every example application under `examples/`.
 //!
-//! Kept in a dedicated workspace member that depends on `nsh-vecanim` with
-//! `default-features = false, features = ["nsh"]` because `vecanim-compiler 0.2.1`
-//! links `rquickjs-sys 0.15.0` while `nsh-testing` (`bundle` feature) links
-//! `quickjs-jit-sys 0.15.3`, and both export identical unprefixed QuickJS C symbols.
+//! Links `nsh-vecanim` with its default features (`nsh` + `compiler`) directly alongside
+//! `nsh-testing` (`bundle` feature / `nsh-js`) to prove zero QuickJS symbol conflicts when
+//! compiling and playing Lottie JSON, animated SVG, and VA01 assets from TSX.
 
 use std::path::{Path, PathBuf};
 

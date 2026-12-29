@@ -200,6 +200,23 @@ pub fn compile_lottie_asset(json: &str, loops: bool) -> Result<CompiledAsset, Ve
     vecanim_compiler::compile_lottie(clean, opts).map_err(|err| VecAnimError::Compile(err.to_string()))
 }
 
+/// Compiles a Lottie JSON string into a `VA01` [`CompiledAsset`] using an explicitly provided
+/// [`vecanim_compiler::JsExprEngineFactory`] for Lottie `"x"` expressions.
+#[cfg(feature = "compiler")]
+pub fn compile_lottie_asset_with_expr_engine(
+    json: &str,
+    loops: bool,
+    expr_engine: Option<&dyn vecanim_compiler::JsExprEngineFactory>,
+) -> Result<CompiledAsset, VecAnimError> {
+    let clean = json.strip_prefix('\u{feff}').unwrap_or(json);
+    let opts = vecanim_compiler::LottieOptions {
+        loops,
+        static_pose_secs: None,
+    };
+    vecanim_compiler::compile_lottie_with_expr_engine(clean, opts, expr_engine)
+        .map_err(|err| VecAnimError::Compile(err.to_string()))
+}
+
 /// Stub when `compiler` feature is disabled.
 #[cfg(not(feature = "compiler"))]
 pub fn compile_lottie_asset(_json: &str, _loops: bool) -> Result<CompiledAsset, VecAnimError> {

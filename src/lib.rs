@@ -17,6 +17,8 @@ use nsh_core::element::{
     data_dir as ambient_data_dir, effect, engine_context, fetch, image, methods, module, native_module,
     next_frame, signal, spawn, view,
 };
+#[cfg(feature = "compiler")]
+pub use runtime::compile_lottie_asset_with_expr_engine;
 use runtime::{
     MAX_RIG_STEP_SECS, decode_or_compile_asset_bytes, load_asset_from_src_with_lottie,
     normalize_svg_root_for_nsh_image, step_rig_runtime, strip_asset_uri_prefix,
@@ -26,6 +28,8 @@ pub use runtime::{
     compile_lottie_asset, compile_svg_asset, decode_va_bytes, inspect_compiled_asset, load_asset_from_src,
     render_compiled_frame, render_compiled_frame_fitted, render_compiled_frame_rgba,
 };
+#[cfg(feature = "compiler")]
+pub use vecanim_compiler::{JsExprEngine, JsExprEngineFactory};
 use vecanim_ir::{CompiledAsset, IrAnimHeader, IrPayload, PlaybackMode, secs_to_ms_round};
 
 const DEFAULT_RENDER_SIZE: u32 = 256;

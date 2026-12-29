@@ -4,11 +4,14 @@ Native Shell (`nsh` `0.11.1`) vector animation module and `VecAnim` component po
 
 ## Features
 
-- **Unified `VA01` Playback**: Supports Lottie JSON (with expression evaluation, precomps, track mattes, trim paths, and gradients), animated SVG/SMIL/CSS, precompiled `.va` (`VA01`) binaries, and rigged 2D vector/Inochi2D puppets (`IrPayload::Vector`, `IrPayload::Rigged`, and `IrPayload::BakedFrames`).
+- **Unified `VA01` Playback**: Supports Lottie JSON (precomps, track mattes, trim paths, gradients, and optional After Effects `"x"` expression evaluation), animated SVG/SMIL/CSS, precompiled `.va` (`VA01`) binaries, and rigged 2D vector/Inochi2D puppets (`IrPayload::Vector`, `IrPayload::Rigged`, and `IrPayload::BakedFrames`).
 - **`nsh-lottie` API Parity**: `loop`, `autoplay`, `playing`, `speed`, `direction`, `progress`, `fit`, `play()`, `pause()`, `stop()`, `seek()`, `seek_ms()`, `go_to_and_play()`, `go_to_and_stop()`, and `set_rig_param()`.
-- **Feature Flags**:
-  - `default = ["nsh", "compiler"]`
-  - `compiler`: Enables ahead-of-time Lottie JSON and SVG/SMIL compilation via `vecanim-compiler`. Disabling `compiler` (`--no-default-features --features nsh`) produces a zero-C `.va`-playback-only build.
+- **Feature Flags (Zero-C Default, Pluggable Expression Engines)**:
+  - `default = ["nsh", "compiler"]`: Zero C dependencies and zero QuickJS symbol conflicts with `nsh-js`. Compiles and plays Lottie JSON, animated SVG/SMIL/CSS, `.va` (`VA01`), and rigged 2D puppets directly in Rust and TSX after a plain `nsh add nsh-vecanim`. Lottie `"x"` JS expressions fall back to authored static/keyframed values unless an expression backend is enabled or injected via `compile_lottie_asset_with_expr_engine`.
+  - `compiler`: Enables Lottie JSON and SVG/SMIL compilation via `vecanim-compiler` (`default-features = false`). Disabling `compiler` (`--no-default-features --features nsh`) produces a `.va`-playback-only build.
+  - `expr-quickjs-jit`: `quickjs-jit` backend sharing `nsh-js`'s QuickJS runtime for Lottie `"x"` expressions without duplicate `JS_*` symbols.
+  - `expr-rquickjs`: Official `rquickjs` backend for standalone non-`nsh-js` Rust hosts (mutually exclusive with `expr-quickjs-jit`).
+  - Custom evaluators (such as `boa_engine` or a host JS runtime) can be plugged in via `JsExprEngine` / `JsExprEngineFactory` and `compile_lottie_asset_with_expr_engine` without pulling extra dependency trees into `Cargo.lock`.
 - **Straight RGBA8 Output**: Vector and rigged frames render directly into `ImageSrc::rgba` via `Pixmap::into_straight_rgba()`, and `BakedFrames` emit canonical SVG markup via `vecanim::emit_svg`.
 
 ## Required NSH Capabilities
@@ -25,7 +28,6 @@ The following behaviors are bounded by the locked `nsh-core 0.11.1`, `nsh-engine
 - **Handle-confined synchronous file opening**: `nsh_core::element::System::readable_file()` returns a `PathBuf` rather than a capability-confined file handle. For directory-backed `asset:/` loads, `nsh-vecanim` verifies canonical containment, opens non-blockingly, and re-verifies post-open identity (`dev`/`ino` on Unix), but kernel-enforced directory-handle confinement requires an upstream handle-returning API in `nsh-core`.
 - **Unsearchable subdirectories inside granted roots**: `nsh-core 0.11.1`'s `System::readable_file()` discards `canonicalize()` errors (such as `EACCES` on a subdirectory lacking search permission) and reports `ENOENT` when no other granted root matches. `nsh-vecanim` preserves `EACCES` directly whenever `readable_file()` or `open()` surfaces it.
 - **`VecAnimCompiler.loadFile("asset:/...")` under `nsh test`**: `nsh-testing 0.11.1`'s `DirectoryAssets` implements `Assets::read` without overriding `Assets::base()` (which returns `None`), so `System.asset_base` is `None` in `nsh test` VM sessions even though `fetch("asset:/...")` succeeds. Use `fetch` / `<VecAnim src="asset:/..." />` or configure `System::with_asset_base(...)` when testing synchronous `loadFile("asset:/...")`.
-- **`compiler` feature alongside `nsh-js 0.11.1`**: `vecanim-compiler 0.2.1` links `rquickjs-sys 0.15.0` while `nsh-js 0.11.1` links `quickjs-jit-sys 0.15.3`, both exporting unprefixed QuickJS C symbols (`JS_*`). JS/TSX hosts linking `nsh-js` should build `nsh-vecanim` with `--no-default-features --features nsh` and play precompiled `VA01` assets.
 
 ## Usage
 
@@ -49,7 +51,7 @@ export function Loader() {
 
 Complete, standalone Native Shell (`0.11.1`) TSX example application lives under [`examples/`](examples/README.md):
 
-- [`examples/vecanim-showcase`](examples/vecanim-showcase): Interactive `<VecAnim />` showcase playing an inline precompiled `VA01` animation with `VecAnimCompiler.inspect`, Play/Pause, Loop, Speed (0.5x / 1x / 2x), and Fit (Contain / Cover) controls plus live `onReady` metadata and frame telemetry.
+- [`examples/vecanim-showcase`](examples/vecanim-showcase): Interactive `<VecAnim />` showcase compiling and playing inline Lottie JSON, animated SVG/SMIL, and `VA01` binary animations directly from TSX with `VecAnimCompiler.compileLottie` / `inspect`, Play/Pause, Loop, Speed (0.5x / 1x / 2x), and Fit (Contain / Cover) controls plus live `onReady` metadata and frame telemetry.
 
 ## Development
 

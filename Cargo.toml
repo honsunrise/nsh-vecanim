@@ -4,7 +4,7 @@ resolver = "3"
 
 [package]
 name = "nsh-vecanim"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.97"
 license = "Apache-2.0"
@@ -27,20 +27,22 @@ include = [
 default = ["nsh", "compiler"]
 nsh = []
 compiler = ["dep:vecanim-compiler"]
+expr-quickjs-jit = ["compiler", "vecanim-compiler/expr-quickjs-jit"]
+expr-rquickjs = ["compiler", "vecanim-compiler/expr-rquickjs"]
 
 [dependencies]
-nsh-core = { version = "=0.11.1", default-features = false }
+nsh-core = { version = "0.11.1", default-features = false }
 serde = { version = "1", features = ["derive"] }
-vecanim = { version = "0.2.1", features = ["std", "svg"] }
-vecanim-compiler = { version = "0.2.1", optional = true }
-vecanim-ir = { version = "0.2.1", features = ["std"] }
-vecanim-mesh = { version = "0.2.1", features = ["alloc"] }
-vecanim-rig = { version = "0.2.1", features = ["alloc"] }
+vecanim = { version = "0.2.3", features = ["std", "svg"] }
+vecanim-compiler = { version = "0.2.3", default-features = false, optional = true }
+vecanim-ir = { version = "0.2.3", features = ["std"] }
+vecanim-mesh = { version = "0.2.3", features = ["alloc"] }
+vecanim-rig = { version = "0.2.3", features = ["alloc"] }
 
 [dev-dependencies]
-nsh-core = { version = "=0.11.1", features = ["declarations"] }
-nsh-engine = { version = "=0.11.1", default-features = false }
-nsh-testing = { version = "=0.11.1", default-features = false }
+nsh-core = { version = "0.11.1", features = ["declarations"] }
+nsh-engine = { version = "0.11.1", default-features = false }
+nsh-testing = { version = "0.11.1", default-features = false }
 tempfile = "3"
 
 [lints.rust]

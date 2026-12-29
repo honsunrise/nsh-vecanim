@@ -6,8 +6,8 @@ rust-version = "1.97"
 publish = false
 
 [dev-dependencies]
-nsh-testing = { version = "=0.11.1", features = ["bundle"] }
-nsh-vecanim = { path = "../..", default-features = false, features = ["nsh"] }
+nsh-testing = { version = "0.11.1", features = ["bundle"] }
+nsh-vecanim = { path = "../.." }
 tempfile = "3"
 
 [lints.rust]

@@ -2,27 +2,67 @@ import { mount, Scroll, signal, Text, View } from "nsh";
 import { Window } from "nsh/desktop";
 import { VecAnim, VecAnimCompiler, type VecAnimFit } from "nsh-vecanim";
 
-// Precompiled VA01 binary IR (120x120, 1000 ms, 60 fps, looping 2-layer animated vector badge)
-// compiled from Lottie JSON via vecanim-compiler so playback runs in zero-C VA01 mode without
-// requiring the optional `compiler` feature.
-const SHOWCASE_VA01_BYTES = new Uint8Array([
-  86, 65, 48, 49, 5, 0, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 240, 66, 0, 0, 240, 66, 1, 0, 0, 240,
-  66, 1, 0, 0, 240, 66, 1, 60, 3, 0, 0, 122, 68, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 193, 2, 6, 34, 0,
-  0, 0, 128, 63, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128, 63, 0, 0, 112, 66, 0, 0, 112, 66, 0, 0, 128,
-  63, 1, 0, 0, 2, 3, 34, 0, 0, 0, 128, 63, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128, 63, 0, 0, 0, 0, 0, 0,
-  0, 0, 0, 0, 128, 63, 1, 0, 0, 4, 5, 34, 0, 0, 0, 128, 63, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128, 63,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128, 63, 1, 0, 0, 3, 4, 89, 1, 1, 0, 0, 64, 194, 0, 0, 192, 193, 0,
-  0, 192, 66, 0, 0, 64, 66, 0, 0, 64, 65, 0, 0, 64, 65, 1, 1, 255, 245, 232, 224, 0, 0, 128, 63, 0,
-  0, 0, 0, 128, 63, 0, 0, 0, 0, 0, 0, 0, 0, 128, 64, 0, 0, 0, 0, 0, 0, 0, 0, 128, 63, 0, 0, 0, 0,
-  0, 0, 0, 0, 0, 0, 128, 63, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128, 63, 1, 0, 0, 34, 0, 0, 0, 128, 63,
-  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128, 63, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128, 63, 1, 0, 0, 5, 6, 89,
-  1, 1, 0, 0, 128, 193, 0, 0, 128, 193, 0, 0, 0, 66, 0, 0, 0, 66, 0, 0, 0, 65, 0, 0, 0, 65, 1, 1,
-  255, 245, 133, 38, 0, 0, 128, 63, 0, 0, 0, 0, 128, 63, 0, 0, 0, 0, 0, 0, 0, 0, 128, 64, 0, 0, 0,
-  0, 0, 0, 0, 0, 128, 63, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128, 63, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128,
-  63, 1, 0, 0, 1, 0, 0, 2, 1, 0, 1, 0, 56, 1, 1, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 8, 0,
-  232, 7, 3, 0, 0, 1, 0, 0, 240, 65, 0, 0, 112, 66, 244, 3, 0, 1, 0, 0, 180, 66, 0, 0, 112, 66,
-  244, 3, 0, 1, 0, 0, 240, 65, 0, 0, 112, 66,
-]);
+// Real inline Lottie (Bodymovin) JSON (120x120, 60 fps, 1000 ms) compiled directly at runtime
+// by nsh-vecanim's default zero-C `compiler` feature after a plain `nsh add nsh-vecanim`.
+const SHOWCASE_LOTTIE_JSON = JSON.stringify({
+  v: "5.7.4",
+  fr: 60,
+  ip: 0,
+  op: 60,
+  w: 120,
+  h: 120,
+  nm: "pulse-badge",
+  ddd: 0,
+  assets: [],
+  layers: [
+    {
+      ddd: 0,
+      ind: 1,
+      ty: 4,
+      nm: "badge",
+      sr: 1,
+      ks: {
+        o: { a: 0, k: 100 },
+        r: { a: 0, k: 0 },
+        p: {
+          a: 1,
+          k: [
+            { t: 0, s: [30, 60, 0], e: [90, 60, 0], i: { x: [0.5], y: [0.5] }, o: { x: [0.5], y: [0.5] } },
+            { t: 30, s: [90, 60, 0], e: [30, 60, 0], i: { x: [0.5], y: [0.5] }, o: { x: [0.5], y: [0.5] } },
+            { t: 60, s: [30, 60, 0] },
+          ],
+        },
+        a: { a: 0, k: [0, 0, 0] },
+        s: { a: 0, k: [100, 100, 100] },
+      },
+      shapes: [
+        {
+          ty: "rc",
+          p: { a: 0, k: [0, 0] },
+          s: { a: 0, k: [64, 64] },
+          r: { a: 0, k: 14 },
+        },
+        {
+          ty: "fl",
+          c: { a: 0, k: [0.15, 0.52, 0.96, 1] },
+          o: { a: 0, k: 100 },
+        },
+      ],
+      ip: 0,
+      op: 60,
+      st: 0,
+    },
+  ],
+});
+
+// Animated SVG/SMIL document compiled at runtime into VA01.
+const SHOWCASE_ANIMATED_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <rect x="20" y="20" width="80" height="80" rx="16" fill="#10b981">
+    <animate attributeName="opacity" values="0.35;1;0.35" dur="1.2s" repeatCount="indefinite" />
+  </rect>
+</svg>`;
+
+type SourceMode = "lottie" | "svg" | "va01";
 
 function ActionButton(props: { label: string; active?: boolean; onPress: () => void }) {
   const baseClass = props.active
@@ -37,7 +77,9 @@ function ActionButton(props: { label: string; active?: boolean; onPress: () => v
 }
 
 function App() {
-  const headerInfo = VecAnimCompiler.inspect(SHOWCASE_VA01_BYTES);
+  const compiledVaBytes = VecAnimCompiler.compileLottie(SHOWCASE_LOTTIE_JSON, true);
+  const headerInfo = VecAnimCompiler.inspect(compiledVaBytes);
+  const sourceMode = signal<SourceMode>("lottie");
   const playing = signal(true);
   const looping = signal(true);
   const speed = signal(1);
@@ -46,18 +88,58 @@ function App() {
   const frameSummary = signal("Frame: 0ms (0%)");
   const errorSummary = signal("");
 
+  const handleReady = (ev: {
+    info: { width: number; height: number; durationMs: number; fps?: number | null; payloadKind: string };
+  }) => {
+    const fpsText = ev.info.fps !== undefined && ev.info.fps !== null
+      ? `${Math.round(ev.info.fps)}fps`
+      : "static";
+    readySummary.set(
+      `Ready [${sourceMode()}]: ${Math.round(ev.info.width)}x${Math.round(ev.info.height)} · ${ev.info.durationMs}ms · ${fpsText} · ${ev.info.payloadKind}`,
+    );
+  };
+
   return (
     <Scroll class="flex-1 bg-background">
       <View class="p-6 gap-4">
         <Text class="text-2xl font-semibold text-foreground">Vector Animation Showcase</Text>
         <Text class="text-sm text-muted-foreground">
-          {`Self-contained VA01 binary (${SHOWCASE_VA01_BYTES.length} bytes, ${headerInfo.nodeCount} nodes, ${headerInfo.trackCount} track) rendered live with VecAnim.`}
+          {`Live Lottie JSON, animated SVG, and VA01 playback (${compiledVaBytes.length}B compiled VA01, ${headerInfo.nodeCount} nodes, ${headerInfo.trackCount} track).`}
         </Text>
+
+        <View class="flex-row gap-3">
+          <ActionButton
+            label="Lottie JSON"
+            active={sourceMode() === "lottie"}
+            onPress={() => {
+              errorSummary.set("");
+              sourceMode.set("lottie");
+            }}
+          />
+          <ActionButton
+            label="Animated SVG"
+            active={sourceMode() === "svg"}
+            onPress={() => {
+              errorSummary.set("");
+              sourceMode.set("svg");
+            }}
+          />
+          <ActionButton
+            label="VA01 Binary"
+            active={sourceMode() === "va01"}
+            onPress={() => {
+              errorSummary.set("");
+              sourceMode.set("va01");
+            }}
+          />
+        </View>
 
         <View class="items-center justify-center rounded-md border border-border bg-card p-4">
           <View class="h-40 w-64 items-center justify-center">
             <VecAnim
-              vaBytes={SHOWCASE_VA01_BYTES}
+              lottieJson={sourceMode() === "lottie" ? SHOWCASE_LOTTIE_JSON : undefined}
+              svg={sourceMode() === "svg" ? SHOWCASE_ANIMATED_SVG : undefined}
+              vaBytes={sourceMode() === "va01" ? compiledVaBytes : undefined}
               playing={playing()}
               autoplay
               loop={looping()}
@@ -66,14 +148,7 @@ function App() {
               renderWidth={160}
               renderHeight={160}
               class="h-40 w-64"
-              onReady={(ev) => {
-                const fpsText = ev.info.fps !== undefined && ev.info.fps !== null
-                  ? `${Math.round(ev.info.fps)}fps`
-                  : "static";
-                readySummary.set(
-                  `Ready: ${Math.round(ev.info.width)}x${Math.round(ev.info.height)} · ${ev.info.durationMs}ms · ${fpsText} · ${ev.info.payloadKind}`,
-                );
-              }}
+              onReady={handleReady}
               onFrame={(ev) => {
                 frameSummary.set(`Frame: ${ev.timeMs}ms (${Math.round(ev.progress * 100)}%)`);
               }}
@@ -142,7 +217,7 @@ function App() {
 }
 
 mount(() => (
-  <Window id="main" title="nsh-vecanim Showcase" width={680} height={580}>
+  <Window id="main" title="nsh-vecanim Showcase" width={680} height={620}>
     {App}
   </Window>
 ));
