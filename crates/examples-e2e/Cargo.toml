@@ -1,0 +1,15 @@
+[package]
+name = "nsh-vecanim-examples-e2e"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+
+[dev-dependencies]
+nsh-testing = { version = "=0.11.1", features = ["bundle"] }
+nsh-vecanim = { path = "../..", default-features = false, features = ["nsh"] }
+tempfile = "3"
+
+[lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"

@@ -1,0 +1,48 @@
+[workspace]
+members = [".", "crates/examples-e2e"]
+resolver = "3"
+
+[package]
+name = "nsh-vecanim"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+license = "Apache-2.0"
+description = "VA01 vector, Lottie JSON, animated SVG/SMIL, and rigged 2D puppet animation engine and VecAnim component for Native Shell"
+homepage = "https://github.com/honsunrise/nsh-vecanim"
+repository = "https://github.com/honsunrise/nsh-vecanim"
+keywords = ["nsh", "nshm", "vecanim", "lottie", "svg"]
+readme = "README.md"
+include = [
+  "/src/**",
+  "/tests/**",
+  "/examples/**",
+  "/README.md",
+  "/LICENSE-APACHE",
+  "/Cargo.toml",
+  "/nsh.json",
+]
+
+[features]
+default = ["nsh", "compiler"]
+nsh = []
+compiler = ["dep:vecanim-compiler"]
+
+[dependencies]
+nsh-core = { version = "=0.11.1", default-features = false }
+serde = { version = "1", features = ["derive"] }
+vecanim = { version = "0.2.1", features = ["std", "svg"] }
+vecanim-compiler = { version = "0.2.1", optional = true }
+vecanim-ir = { version = "0.2.1", features = ["std"] }
+vecanim-mesh = { version = "0.2.1", features = ["alloc"] }
+vecanim-rig = { version = "0.2.1", features = ["alloc"] }
+
+[dev-dependencies]
+nsh-core = { version = "=0.11.1", features = ["declarations"] }
+nsh-engine = { version = "=0.11.1", default-features = false }
+nsh-testing = { version = "=0.11.1", default-features = false }
+tempfile = "3"
+
+[lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"

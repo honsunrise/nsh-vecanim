@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install nightly rustfmt
+        run: |
+          rustup toolchain install nightly-2026-11-08 --profile minimal --component rustfmt
+          echo "RUSTFMT=$(rustup which --toolchain nightly-2026-11-08 rustfmt)" >> "$GITHUB_ENV"
+
+      - uses: taiki-e/install-action@taplo
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: |
+          taplo format --check
+          cargo fmt --all -- --check
+
+      - name: Check docs and package
+        run: |
+          cargo doc --no-deps
+          cargo package --list
+
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Run Clippy
+        run: |
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo clippy --locked --no-default-features --features nsh --all-targets -- -D warnings
+          cargo clippy --locked -p nsh-vecanim-examples-e2e --all-targets -- -D warnings
+
+      - name: Run tests
+        run: |
+          cargo test --locked
+          cargo test --locked --no-default-features --features nsh
+          cargo test --locked -p nsh-vecanim-examples-e2e

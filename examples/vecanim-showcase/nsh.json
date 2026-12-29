@@ -1,0 +1,14 @@
+{
+  "name": "nsh-vecanim-showcase-example",
+  "id": "dev.nsh.vecanim.example.showcase",
+  "version": "1.0.0",
+  "build": 1,
+  "capabilities": {
+    "windows": true
+  },
+  "dependencies": {
+    "nsh-vecanim": {
+      "path": "../.."
+    }
+  }
+}
