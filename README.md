@@ -1,6 +1,6 @@
 # nsh-vecanim
 
-Native Shell (`nsh` `0.11.1`) vector animation module and `VecAnim` component powered by [`vecanim`](https://crates.io/crates/vecanim), [`vecanim-ir`](https://crates.io/crates/vecanim-ir), [`vecanim-rig`](https://crates.io/crates/vecanim-rig), [`vecanim-mesh`](https://crates.io/crates/vecanim-mesh), and [`vecanim-compiler`](https://crates.io/crates/vecanim-compiler), serving as a high-speed drop-in replacement for `nsh-lottie`.
+Native Shell (`nsh` `0.12.0`) vector animation module and `VecAnim` component powered by [`vecanim`](https://crates.io/crates/vecanim), [`vecanim-ir`](https://crates.io/crates/vecanim-ir), [`vecanim-rig`](https://crates.io/crates/vecanim-rig), [`vecanim-mesh`](https://crates.io/crates/vecanim-mesh), and [`vecanim-compiler`](https://crates.io/crates/vecanim-compiler), serving as a high-speed drop-in replacement for `nsh-lottie`.
 
 ## Features
 
@@ -18,16 +18,16 @@ Native Shell (`nsh` `0.11.1`) vector animation module and `VecAnim` component po
 
 When loading local animation files via `VecAnim`'s `src` prop, declare `capabilities.fs.read` in `nsh.json`. Inline `lottieJson`, `svg`, `vaBytes`, and `asset:/` URIs require no extra filesystem grant.
 
-On `nsh 0.11.1`, `<VecAnim src="..." />` automatically resolves `${dataDir}`, `${cacheDir}`, and `${homeDir}`. Because `nsh-engine 0.11.1` only injects `AppDirs` (not `Bundle::system_paths`) into component `EngineContext`, hosts that want `<VecAnim src="${pluginDir}/..." />` (or relative capability roots) must inject `TrustedPaths` via `EngineConfig::context.with(paths)`. In TSX/JS bundles, `VecAnimCompiler.loadFile(src, loops?)` receives the VM's full `System` (including `Bundle::with_system_paths()`) directly from `nsh-engine`.
+On `nsh 0.12.0`, `<VecAnim src="..." />` automatically resolves `${dataDir}`, `${cacheDir}`, and `${homeDir}`. Because `nsh-engine 0.12.0` only injects `AppDirs` (not `Bundle::system_paths`) into component `EngineContext`, hosts that want `<VecAnim src="${pluginDir}/..." />` (or relative capability roots) must inject `TrustedPaths` via `EngineConfig::context.with(paths)`. In TSX/JS bundles, `VecAnimCompiler.loadFile(src, loops?)` receives the VM's full `System` (including `Bundle::with_system_paths()`) directly from `nsh-engine`.
 
-## Upstream `nsh 0.11.1` Limitations
+## Upstream `nsh 0.12.0` Limitations
 
-The following behaviors are bounded by the locked `nsh-core 0.11.1`, `nsh-engine 0.11.1`, and `nsh-testing 0.11.1` APIs:
+The following behaviors are bounded by the locked `nsh-core 0.12.0`, `nsh-engine 0.12.0`, and `nsh-testing 0.12.0` APIs:
 
 - **Component `asset:/` symlink containment**: `<VecAnim src="asset:/..." />` loads bundled assets through `nsh_core::element::fetch()`, which delegates to the host's `Assets::read` implementation after `nsh-engine`'s lexical URI check. Enforcing directory-root symlink containment on `asset:/` fetches is the responsibility of the host `Assets::read` implementation.
 - **Handle-confined synchronous file opening**: `nsh_core::element::System::readable_file()` returns a `PathBuf` rather than a capability-confined file handle. For directory-backed `asset:/` loads, `nsh-vecanim` verifies canonical containment, opens non-blockingly, and re-verifies post-open identity (`dev`/`ino` on Unix), but kernel-enforced directory-handle confinement requires an upstream handle-returning API in `nsh-core`.
-- **Unsearchable subdirectories inside granted roots**: `nsh-core 0.11.1`'s `System::readable_file()` discards `canonicalize()` errors (such as `EACCES` on a subdirectory lacking search permission) and reports `ENOENT` when no other granted root matches. `nsh-vecanim` preserves `EACCES` directly whenever `readable_file()` or `open()` surfaces it.
-- **`VecAnimCompiler.loadFile("asset:/...")` under `nsh test`**: `nsh-testing 0.11.1`'s `DirectoryAssets` implements `Assets::read` without overriding `Assets::base()` (which returns `None`), so `System.asset_base` is `None` in `nsh test` VM sessions even though `fetch("asset:/...")` succeeds. Use `fetch` / `<VecAnim src="asset:/..." />` or configure `System::with_asset_base(...)` when testing synchronous `loadFile("asset:/...")`.
+- **Unsearchable subdirectories inside granted roots**: `nsh-core 0.12.0`'s `System::readable_file()` discards `canonicalize()` errors (such as `EACCES` on a subdirectory lacking search permission) and reports `ENOENT` when no other granted root matches. `nsh-vecanim` preserves `EACCES` directly whenever `readable_file()` or `open()` surfaces it.
+- **`VecAnimCompiler.loadFile("asset:/...")` under `nsh test`**: `nsh-testing 0.12.0`'s `DirectoryAssets` implements `Assets::read` without overriding `Assets::base()` (which returns `None`), so `System.asset_base` is `None` in `nsh test` VM sessions even though `fetch("asset:/...")` succeeds. Use `fetch` / `<VecAnim src="asset:/..." />` or configure `System::with_asset_base(...)` when testing synchronous `loadFile("asset:/...")`.
 
 ## Usage
 
@@ -49,7 +49,7 @@ export function Loader() {
 
 ## Examples
 
-Complete, standalone Native Shell (`0.11.1`) TSX example application lives under [`examples/`](examples/README.md):
+Complete, standalone Native Shell (`0.12.0`) TSX example application lives under [`examples/`](examples/README.md):
 
 - [`examples/vecanim-showcase`](examples/vecanim-showcase): Interactive `<VecAnim />` showcase compiling and playing inline Lottie JSON, animated SVG/SMIL, and `VA01` binary animations directly from TSX with `VecAnimCompiler.compileLottie` / `inspect`, Play/Pause, Loop, Speed (0.5x / 1x / 2x), and Fit (Contain / Cover) controls plus live `onReady` metadata and frame telemetry.
 
@@ -59,7 +59,7 @@ This repository uses [devenv](https://devenv.sh/) (native 2.x workflow) with:
 
 - Pinned Rust toolchain in `rust-toolchain.toml` (`1.99.1`, MSRV `1.97`) via `oxalica/rust-overlay`
 - Nightly `rustfmt` (`RUSTFMT`) and `taplo` for Rust and TOML formatting
-- Native Shell CLI (`nsh 0.11.1`) via [`honsunrise/nsh-nix`](https://github.com/honsunrise/nsh-nix)
+- Native Shell CLI (`nsh 0.12.0`) via [`honsunrise/nsh-nix`](https://github.com/honsunrise/nsh-nix)
 
 Enter the shell or run project commands directly (works identically in CI without direnv):
 

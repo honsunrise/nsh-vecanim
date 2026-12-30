@@ -1,6 +1,6 @@
 # nsh-vecanim Examples
 
-Standalone [Native Shell (NSH)](https://nsh.dev) (`0.11.1`) TSX application demonstrating interactive Lottie JSON, animated SVG, and `VA01` vector animation playback with `<VecAnim />` and `VecAnimCompiler`.
+Standalone [Native Shell (NSH)](https://nsh.dev) (`0.12.0`) TSX application demonstrating interactive Lottie JSON, animated SVG, and `VA01` vector animation playback with `<VecAnim />` and `VecAnimCompiler`.
 
 | Example | APIs Demonstrated | Capabilities |
 | --- | --- | --- |

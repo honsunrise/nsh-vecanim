@@ -2,11 +2,11 @@
 name = "nsh-vecanim-examples-e2e"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.97"
+rust-version = "1.101"
 publish = false
 
 [dev-dependencies]
-nsh-testing = { version = "0.11.1", features = ["bundle"] }
+nsh-testing = { version = "0.12.0", features = ["bundle"] }
 nsh-vecanim = { path = "../.." }
 tempfile = "3"
 

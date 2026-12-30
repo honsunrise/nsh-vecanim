@@ -547,7 +547,7 @@ fn compute_asset_fps(anim: IrAnimHeader) -> Option<f32> {
     }
     match anim.spec.mode {
         PlaybackMode::Loop { duration_ms } => {
-            (duration_ms > 0.0).then(|| (frames as f32 * 1000.0) / duration_ms)
+            (duration_ms > 0.0).then_some((frames as f32 * 1000.0) / duration_ms)
         },
         PlaybackMode::IntroLoop {
             intro_ms,
@@ -559,7 +559,7 @@ fn compute_asset_fps(anim: IrAnimHeader) -> Option<f32> {
             } else {
                 intro_ms + loop_ms
             };
-            (dur > 0.0).then(|| (frames as f32 * 1000.0) / dur)
+            (dur > 0.0).then_some((frames as f32 * 1000.0) / dur)
         },
         PlaybackMode::Phased {
             forward_ms,
